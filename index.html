@@ -21,6 +21,35 @@ button,select,input{font:inherit}button{border:1px solid var(--line);background:
 .empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
 .actions{display:flex;flex-wrap:wrap;gap:8px}.primary{background:var(--accent);color:#102019;border-color:var(--accent);font-weight:750}.secondary{background:transparent}
 .note{font-size:12px;color:var(--muted);line-height:1.5;margin:14px 3px}.modal{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;padding:12px;z-index:5}.modal.open{display:flex}.dialog{width:min(100%,520px);background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 20px 70px #0008}.dialog h3{margin:0 0 14px}.field{display:grid;gap:6px;margin:11px 0}.field label{font-size:13px;color:var(--muted)}.field input,.field select{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#0c1728;color:var(--text)}.dialogactions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+
+.report-tabs{display:flex;gap:8px;margin:0 0 14px}
+.report-tabs button{flex:1;font-weight:750}
+.report-tabs button.active{background:var(--accent);color:#102019;border-color:var(--accent)}
+.reportnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0 14px}
+.reportnav strong{font-size:15px}
+.reportnav button{padding:7px 11px}
+.weekgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.weekdayhead{text-align:center;color:var(--muted);font-size:11px;font-weight:700;padding:4px 0}
+.weekdaycell{min-width:0;text-align:center;border:1px solid var(--line);border-radius:12px;padding:9px 2px;background:#111c2d;cursor:pointer}
+.weekdaycell.selected,.monthday.selected{outline:2px solid var(--accent);border-color:var(--accent)}
+.weekdaycell .dnum,.monthday .dnum{font-size:12px;color:var(--muted)}
+.weekdaycell .dpct,.monthday .dpct{font-size:14px;font-weight:850;margin-top:4px}
+.weekdaycell .dcount,.monthday .dcount{font-size:10px;color:var(--muted);margin-top:2px}
+.monthgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.monthday{min-width:0;min-height:66px;text-align:center;border:1px solid var(--line);border-radius:10px;padding:7px 1px;background:#111c2d;cursor:pointer}
+.monthday.outside{opacity:.35}
+.monthday.today{border-color:var(--accent2)}
+.monthday.future .dpct{color:var(--muted)}
+.monthday .dpct{font-size:13px}
+.reportdetail{margin-top:15px;padding:13px;border:1px solid var(--line);border-radius:14px;background:#0e1929}
+.reportdetail h3{font-size:15px;margin:0 0 10px}
+.reporttask{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #26364b;font-size:13px}
+.reporttask span:last-child{font-weight:750;white-space:nowrap}
+.reporttask.done span:last-child{color:var(--accent)}
+.reporttask.pending span:last-child{color:var(--orange)}
+.reportlegend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:10px}
+@media(max-width:380px){.monthday{min-height:58px}.monthday .dpct{font-size:11px}.monthday .dcount{font-size:9px}}
+
 @media(min-width:600px){.wrap{padding-top:28px}.modal{align-items:center}}
 </style>
 </head>
@@ -34,6 +63,28 @@ button,select,input{font:inherit}button{border:1px solid var(--line);background:
  <section class="panel">
   <div class="progresshead"><div><div class="sub" id="progressCaption">Today's progress</div><div class="progressnum" id="percent">0%</div></div><div style="text-align:right"><div id="doneCount" style="font-weight:750">0 / 0 done</div><div class="sub">Keep going ✨</div></div></div>
   <div class="bar"><div class="fill" id="progressFill"></div></div>
+ </section>
+ <section class="panel" id="studyDashboard">
+  <div class="sectionhead" style="margin:0 0 12px"><h2>📊 Study performance</h2><span class="sub">Date-wise report</span></div>
+  <div class="report-tabs">
+   <button class="active" id="weeklyTab">Weekly</button>
+   <button id="monthlyTab">Monthly calendar</button>
+  </div>
+  <div id="weeklyView">
+   <div class="reportnav"><button id="prevWeek" aria-label="Previous week">‹</button><strong id="weekLabel">This week</strong><button id="nextWeek" aria-label="Next week">›</button></div>
+   <div class="weekgrid" id="weeklyDays"></div>
+  </div>
+  <div id="monthlyView" hidden>
+   <div class="reportnav"><button id="prevMonth" aria-label="Previous month">‹</button><strong id="monthLabel">This month</strong><button id="nextMonth" aria-label="Next month">›</button></div>
+   <div class="monthgrid" id="monthCalendar"></div>
+  </div>
+  <div class="reportdetail" id="reportDetail">
+   <h3 id="detailTitle">Daily details</h3>
+   <div class="progresshead"><div><div class="progressnum" id="detailPercent">0%</div><div class="sub" id="detailCounts">0 of 0 tasks completed</div></div><div style="text-align:right" class="sub" id="detailStatus">Select a date</div></div>
+   <div class="bar"><div class="fill" id="detailFill"></div></div>
+   <div id="detailTasks" style="margin-top:10px"></div>
+  </div>
+  <div class="reportlegend"><span>● % = tasks completed that day</span><span>Tap a date for task details</span></div>
  </section>
  <div class="sectionhead"><h2 id="listTitle">Today's tasks</h2><button class="primary" id="addBtn">＋ Add task</button></div>
  <section class="tasklist" id="taskList"></section>
@@ -104,6 +155,83 @@ document.getElementById("resetBtn").onclick=()=>{if(confirm("Clear all checkmark
 document.getElementById("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="sudip-routine-backup.json";a.click();URL.revokeObjectURL(a.href)};
 document.getElementById("importBtn").onclick=()=>document.getElementById("importFile").click();
 document.getElementById("importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x.dates||!x.custom)throw Error();db=x;saveDB();render();alert("Backup imported.")}catch{alert("That backup file is not valid.")}e.target.value=""};
+
+// Date-wise weekly and monthly study dashboard.
+let reportView="weekly";
+let reportWeekStart=weekStart(new Date());
+let reportMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+let reportSelected=new Date();
+function weekStart(date){const d=new Date(date.getFullYear(),date.getMonth(),date.getDate());d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
+function addDays(date,n){const d=new Date(date.getFullYear(),date.getMonth(),date.getDate());d.setDate(d.getDate()+n);return d}
+function tasksForReportDate(date){
+ const day=dayIndex(date);
+ const base=raw[day].map((name,i)=>name?{name,time:i,id:"b"+i}:null).filter(Boolean);
+ const custom=(db.custom[day]||[]).map(x=>({...x,id:"c"+x.id}));
+ return [...base,...custom].sort((a,b)=>a.time-b.time);
+}
+function reportStats(date){
+ const tasks=tasksForReportDate(date),state=db.dates[dateKey(date)]||{};
+ const done=tasks.filter(t=>!!state[t.id]).length;
+ return {date,tasks,done,total:tasks.length,pct:tasks.length?Math.round(done/tasks.length*100):0};
+}
+function sameDate(a,b){return dateKey(a)===dateKey(b)}
+function reportCell(date,extra=""){
+ const s=reportStats(date),today=sameDate(date,new Date());
+ const now=new Date(),future=new Date(date.getFullYear(),date.getMonth(),date.getDate())>new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ const pctText=s.total?(future&&s.done===0?"—":s.pct+"%"):"—";
+ return `<button class="${extra} ${sameDate(date,reportSelected)?"selected":""} ${today?"today":""} ${future?"future":""}" data-report-date="${dateKey(date)}"><div class="dnum">${date.getDate()}</div><div class="dpct">${pctText}</div><div class="dcount">${s.total?s.done+"/"+s.total:"No tasks"}</div></button>`;
+}
+function renderWeeklyReport(){
+ const end=addDays(reportWeekStart,6);
+ document.getElementById("weekLabel").textContent=reportWeekStart.toLocaleDateString(undefined,{day:"numeric",month:"short"})+" – "+end.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});
+ const heads=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(x=>`<div class="weekdayhead">${x}</div>`).join("");
+ const cells=Array.from({length:7},(_,i)=>reportCell(addDays(reportWeekStart,i),"weekdaycell")).join("");
+ document.getElementById("weeklyDays").innerHTML=heads+cells;
+}
+function renderMonthlyReport(){
+ const year=reportMonth.getFullYear(),month=reportMonth.getMonth(),first=new Date(year,month,1),offset=(first.getDay()+6)%7,days=new Date(year,month+1,0).getDate();
+ document.getElementById("monthLabel").textContent=first.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+ const heads=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(x=>`<div class="weekdayhead">${x}</div>`).join("");
+ let cells="";
+ for(let i=0;i<offset;i++)cells+=reportCell(new Date(year,month,1-offset+i),"monthday outside");
+ for(let day=1;day<=days;day++)cells+=reportCell(new Date(year,month,day),"monthday");
+ const tail=(7-(offset+days)%7)%7;
+ for(let i=1;i<=tail;i++)cells+=reportCell(new Date(year,month+1,i),"monthday outside");
+ document.getElementById("monthCalendar").innerHTML=heads+cells;
+}
+function renderReportDetail(){
+ const s=reportStats(reportSelected),today=new Date();
+ const future=new Date(reportSelected.getFullYear(),reportSelected.getMonth(),reportSelected.getDate())>new Date(today.getFullYear(),today.getMonth(),today.getDate());
+ document.getElementById("detailTitle").textContent=reportSelected.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ document.getElementById("detailPercent").textContent=s.total?s.pct+"%":"—";
+ document.getElementById("detailCounts").textContent=`${s.done} of ${s.total} tasks completed`;
+ document.getElementById("detailStatus").textContent=future?"Not yet":s.total?(s.done===s.total?"All done 🎉":s.done===0?"No tasks completed yet":"In progress"):"No scheduled tasks";
+ document.getElementById("detailFill").style.width=s.pct+"%";
+ document.getElementById("detailTasks").innerHTML=s.tasks.length?s.tasks.map(t=>{
+  const done=!!(db.dates[dateKey(reportSelected)]||{})[t.id],slot=SLOTS[Math.max(0,Math.min(9,t.time))];
+  return `<div class="reporttask ${done?"done":"pending"}"><span>${escapeHtml(t.name)} <span class="sub">· ${slot[0]}–${slot[1]}</span></span><span>${done?"✓ Done":"Pending"}</span></div>`;
+ }).join(""):'<div class="sub">There are no tasks scheduled for this date.</div>';
+}
+function renderReports(){
+ document.getElementById("weeklyView").hidden=reportView!=="weekly";
+ document.getElementById("monthlyView").hidden=reportView!=="monthly";
+ document.getElementById("weeklyTab").classList.toggle("active",reportView==="weekly");
+ document.getElementById("monthlyTab").classList.toggle("active",reportView==="monthly");
+ renderWeeklyReport();renderMonthlyReport();renderReportDetail();
+}
+document.getElementById("weeklyTab").onclick=()=>{reportView="weekly";renderReports()};
+document.getElementById("monthlyTab").onclick=()=>{reportView="monthly";renderReports()};
+document.getElementById("prevWeek").onclick=()=>{reportWeekStart=addDays(reportWeekStart,-7);reportSelected=new Date(reportWeekStart);renderReports()};
+document.getElementById("nextWeek").onclick=()=>{reportWeekStart=addDays(reportWeekStart,7);reportSelected=new Date(reportWeekStart);renderReports()};
+document.getElementById("prevMonth").onclick=()=>{reportMonth=new Date(reportMonth.getFullYear(),reportMonth.getMonth()-1,1);renderReports()};
+document.getElementById("nextMonth").onclick=()=>{reportMonth=new Date(reportMonth.getFullYear(),reportMonth.getMonth()+1,1);renderReports()};
+document.getElementById("studyDashboard").addEventListener("click",e=>{
+ const b=e.target.closest("[data-report-date]");if(!b)return;
+ const [y,m,d]=b.dataset.reportDate.split("-").map(Number);reportSelected=new Date(y,m-1,d);renderReports();
+});
+const renderDailyChecklist=render;
+render=function(){renderDailyChecklist();renderReports()};
+
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;document.getElementById("installBtn").hidden=false});
 document.getElementById("installBtn").onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;document.getElementById("installBtn").hidden=true}else alert("In Chrome, open ⋮ menu and choose Install app or Add to Home screen.")};
 if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
