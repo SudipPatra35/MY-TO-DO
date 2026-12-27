@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Sudip's weekly study timetable and daily checklist.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>Sudip's Daily Routine</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--panel2:#1a2940;--text:#f3f6fc;--muted:#9eacc2;--line:#2a3a53;--accent:#8ee3a1;--accent2:#5cc88a;--orange:#ffad83}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b2b43 0,#0b1220 55%);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:auto;padding:20px 15px 44px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 18px}.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:#193a32;display:grid;place-items:center;font-size:23px}.eyebrow{font-size:12px;color:var(--accent);font-weight:700;letter-spacing:.12em;text-transform:uppercase}.title{font-size:23px;font-weight:800;letter-spacing:-.5px}.date{color:var(--muted);font-size:13px;margin-top:2px}
+button,select,input{font:inherit}button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:10px 13px;cursor:pointer}button:active{transform:scale(.98)}.iconbtn{font-size:18px;padding:9px 12px}
+.panel{background:rgba(18,29,48,.94);border:1px solid var(--line);border-radius:20px;padding:16px;margin:13px 0;box-shadow:0 12px 35px #0002}
+.dayrow{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:thin}.day{min-width:48px;padding:9px 10px;border-radius:12px;color:var(--muted);font-weight:700}.day.active{background:var(--accent);color:#102019;border-color:var(--accent)}
+.progresshead{display:flex;justify-content:space-between;align-items:center;gap:10px}.progressnum{font-size:27px;font-weight:800}.sub{color:var(--muted);font-size:13px}.bar{height:9px;border-radius:99px;background:#27364b;overflow:hidden;margin-top:12px}.fill{height:100%;width:0;background:linear-gradient(90deg,var(--accent2),#b6f2a7);border-radius:99px;transition:width .2s}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 9px}.sectionhead h2{font-size:17px;margin:0}.tasklist{display:grid;gap:9px}
+.task{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--line);border-radius:15px;background:#111c2d}.task.done{opacity:.62}.task.done .taskname{text-decoration:line-through}.check{width:24px;height:24px;flex:0 0 24px;border:2px solid #60738d;border-radius:8px;display:grid;place-items:center;background:transparent;padding:0}.done .check{background:var(--accent2);border-color:var(--accent2);color:#082015;font-weight:900}.taskinfo{min-width:0;flex:1}.tasktime{font-size:12px;color:var(--accent);font-weight:700}.taskname{font-weight:650;margin-top:2px;overflow-wrap:anywhere}.taskactions{display:flex;gap:5px}.smallbtn{padding:6px 8px;font-size:13px;color:var(--muted)}
+.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}.primary{background:var(--accent);color:#102019;border-color:var(--accent);font-weight:750}.secondary{background:transparent}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin:14px 3px}.modal{position:fixed;inset:0;background:#0009;display:none;align-items:flex-end;justify-content:center;padding:12px;z-index:5}.modal.open{display:flex}.dialog{width:min(100%,520px);background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 20px 70px #0008}.dialog h3{margin:0 0 14px}.field{display:grid;gap:6px;margin:11px 0}.field label{font-size:13px;color:var(--muted)}.field input,.field select{width:100%;padding:12px;border-radius:11px;border:1px solid var(--line);background:#0c1728;color:var(--text)}.dialogactions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+@media(min-width:600px){.wrap{padding-top:28px}.modal{align-items:center}}
+</style>
+</head>
+<body>
+<main class="wrap">
+ <header class="top">
+  <div class="brand"><div class="logo">✓</div><div><div class="eyebrow">Your study companion</div><div class="title">Sudip's Daily Routine</div><div class="date" id="todayLabel"></div></div></div>
+  <button class="iconbtn" id="installBtn" title="Install app" hidden>＋</button>
+ </header>
+ <nav class="dayrow" id="days" aria-label="Choose day"></nav>
+ <section class="panel">
+  <div class="progresshead"><div><div class="sub" id="progressCaption">Today's progress</div><div class="progressnum" id="percent">0%</div></div><div style="text-align:right"><div id="doneCount" style="font-weight:750">0 / 0 done</div><div class="sub">Keep going ✨</div></div></div>
+  <div class="bar"><div class="fill" id="progressFill"></div></div>
+ </section>
+ <div class="sectionhead"><h2 id="listTitle">Today's tasks</h2><button class="primary" id="addBtn">＋ Add task</button></div>
+ <section class="tasklist" id="taskList"></section>
+ <section class="panel">
+  <div class="sectionhead" style="margin:0 0 12px"><h2>Manage routine</h2></div>
+  <div class="actions"><button class="secondary" id="resetBtn">Reset this date</button><button class="secondary" id="exportBtn">Export backup</button><button class="secondary" id="importBtn">Import backup</button><input id="importFile" type="file" accept="application/json" hidden></div>
+  <p class="note">Your checkmarks and edits are saved on this device. A fresh checklist appears for each calendar date; earlier days remain saved. For backup or moving to another phone, use Export backup.</p>
+ </section>
+ <p class="note">Install this app from your browser menu using <b>Install app</b> or <b>Add to Home screen</b>. Offline use is available after the first successful visit while hosted over HTTPS.</p>
+</main>
+<div class="modal" id="modal"><div class="dialog">
+ <h3 id="modalTitle">Add a task</h3>
+ <div class="field"><label for="taskName">Task</label><input id="taskName" maxlength="80" placeholder="e.g. Maths practice"></div>
+ <div class="field"><label for="taskTime">Time slot</label><select id="taskTime"></select></div>
+ <div class="dialogactions"><button id="cancelModal">Cancel</button><button class="primary" id="saveTask">Save task</button></div>
+</div></div>
+<script>
+const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const SLOTS=[
+ ["08:30 am","10:00 am"],["10:00 am","12:00 pm"],["12:00 pm","12:30 pm"],
+ ["2:00 pm","3:00 pm"],["3:00 pm","4:00 pm"],["4:00 pm","5:00 pm"],
+ ["6:00 pm","7:00 pm"],["7:00 pm","8:30 pm"],["9:00 pm","10:00 pm"],["10:00 pm","11:00 pm"]
+];
+const raw=[
+ ["Math Calculation","Math","Reasoning","Math","Eng Grammar","Eng RC PQRS",null,"GS Class Live","VOCAB","Decode PYQ YT"],
+ ["Math Calculation","Math","Reasoning","Math","Eng Grammar","Eng RC PQRS","GS Revision","GS Class Live","VOCAB","Decode PYQ App"],
+ ["Math Calculation","Math","Reasoning","Math","Eng Grammar","Eng RC PQRS","GS Revision","GS Class Live","VOCAB","Decode PYQ YT"],
+ ["Math Calculation","Math","Reasoning","Math","Eng Grammar","Eng RC PQRS","GS Revision","GS Class Live","VOCAB","Decode PYQ App"],
+ ["Math","Math","Reasoning",null,null,null,null,"GS Class Live","VOCAB","Eng RC PQRS"],
+ ["Math Calculation","Math Revision","Math Revision","Eng Revision Grammar","GS Weekly Revision","GS Weekly Revision","GS Weekly Revision","Static GK","Eng Revision VOCAB","Eng Revision VOCAB"],
+ ["Math Revision","Math Revision","Math Revision",null,null,null,"Static GK","Static GK","Decode Revision","Decode Revision"]
+];
+const KEY="sudipRoutineV1";
+let db=loadDB(), selectedDay=dayIndex(new Date()), editIndex=null, deferredPrompt=null;
+function loadDB(){try{return JSON.parse(localStorage.getItem(KEY))||{dates:{},custom:{}}}catch{return {dates:{},custom:{}}}}
+function saveDB(){localStorage.setItem(KEY,JSON.stringify(db))}
+function dayIndex(d){return (d.getDay()+6)%7}
+function dateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function selectedDate(){const d=new Date();d.setDate(d.getDate()+((selectedDay-dayIndex(d)+7)%7));return d}
+function tasksForDay(day){const date=dateKey(selectedDate());const base=raw[day].map((name,i)=>name?({name,time:i,base:true}):null).filter(Boolean);const custom=(db.custom[day]||[]).map(x=>({...x,base:false}));return [...base,...custom].sort((a,b)=>a.time-b.time)}
+function dateState(){const key=dateKey(selectedDate());db.dates[key]??={};return db.dates[key]}
+function taskId(t,i){return t.base?"b"+t.time:"c"+t.id}
+function isDone(t,i){return !!dateState()[taskId(t,i)]}
+function setDone(t,i,v){dateState()[taskId(t,i)]=v;saveDB();render()}
+function render(){
+ const now=new Date();document.getElementById("todayLabel").textContent=now.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ document.getElementById("days").innerHTML=DAYS.map((d,i)=>`<button class="day ${i===selectedDay?"active":""}" data-day="${i}">${d}</button>`).join("");
+ document.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{selectedDay=+b.dataset.day;render()});
+ const list=tasksForDay(selectedDay),done=list.filter((t,i)=>isDone(t,i)).length,pct=list.length?Math.round(done/list.length*100):0;
+ document.getElementById("percent").textContent=pct+"%";document.getElementById("doneCount").textContent=`${done} / ${list.length} done`;document.getElementById("progressFill").style.width=pct+"%";
+ const d=selectedDate();document.getElementById("progressCaption").textContent=selectedDay===dayIndex(now)&&dateKey(d)===dateKey(now)?"Today's progress":`${DAYS[selectedDay]} · ${d.toLocaleDateString(undefined,{day:"numeric",month:"short"})}`;
+ document.getElementById("listTitle").textContent=`${DAYS[selectedDay]}'s tasks`;
+ const el=document.getElementById("taskList");
+ if(!list.length){el.innerHTML='<div class="empty">No tasks scheduled. Add one whenever you like.</div>';return}
+ el.innerHTML=list.map((t,i)=>`<article class="task ${isDone(t,i)?"done":""}"><button class="check" aria-label="Mark ${isDone(t,i)?"incomplete":"complete"}" data-check="${i}">${isDone(t,i)?"✓":""}</button><div class="taskinfo"><div class="tasktime">${SLOTS[Math.max(0,Math.min(9,t.time))][0]} – ${SLOTS[Math.max(0,Math.min(9,t.time))][1]}</div><div class="taskname">${escapeHtml(t.name)}</div></div>${t.base?"":`<div class="taskactions"><button class="smallbtn" data-edit="${i}">Edit</button><button class="smallbtn" data-delete="${i}">×</button></div>`}</article>`).join("");
+ el.querySelectorAll("[data-check]").forEach(b=>b.onclick=()=>{const i=+b.dataset.check;setDone(list[i],i,!isDone(list[i],i))});
+ el.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>openModal(+b.dataset.edit));
+ el.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>{const t=list[+b.dataset.delete];if(!t.base&&confirm("Delete this task from the weekly routine?")){db.custom[selectedDay]=db.custom[selectedDay].filter(x=>x.id!==t.id);saveDB();render()}});
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+const modal=document.getElementById("modal"),nameInput=document.getElementById("taskName"),timeSelect=document.getElementById("taskTime");
+timeSelect.innerHTML=SLOTS.map((s,i)=>`<option value="${i}">${s[0]} – ${s[1]}</option>`).join("");
+function openModal(index=null){editIndex=index;const list=tasksForDay(selectedDay);document.getElementById("modalTitle").textContent=index===null?"Add a task":"Edit task";if(index!==null){nameInput.value=list[index].name;timeSelect.value=list[index].time}else{nameInput.value="";timeSelect.value="0"}modal.classList.add("open");nameInput.focus()}
+document.getElementById("addBtn").onclick=()=>openModal();
+document.getElementById("cancelModal").onclick=()=>modal.classList.remove("open");
+document.getElementById("saveTask").onclick=()=>{const name=nameInput.value.trim();if(!name){nameInput.focus();return}const time=+timeSelect.value;let arr=db.custom[selectedDay]||[];if(editIndex!==null){const t=tasksForDay(selectedDay)[editIndex];if(t.base){alert("Built-in timetable items cannot be edited here. Add a separate task instead.");return}arr=arr.map(x=>x.id===t.id?{...x,name,time}:x)}else{arr.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,time})}db.custom[selectedDay]=arr;saveDB();modal.classList.remove("open");render()};
+document.getElementById("resetBtn").onclick=()=>{if(confirm("Clear all checkmarks for this selected date? Your timetable and tasks will stay.")){db.dates[dateKey(selectedDate())]={};saveDB();render()}};
+document.getElementById("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="sudip-routine-backup.json";a.click();URL.revokeObjectURL(a.href)};
+document.getElementById("importBtn").onclick=()=>document.getElementById("importFile").click();
+document.getElementById("importFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x.dates||!x.custom)throw Error();db=x;saveDB();render();alert("Backup imported.")}catch{alert("That backup file is not valid.")}e.target.value=""};
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;document.getElementById("installBtn").hidden=false});
+document.getElementById("installBtn").onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;document.getElementById("installBtn").hidden=true}else alert("In Chrome, open ⋮ menu and choose Install app or Add to Home screen.")};
+if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}))}
+render();
+</script>
+</body>
+</html>
